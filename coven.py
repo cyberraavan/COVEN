@@ -104,6 +104,15 @@ async def run_full_chain(target: str, rate: float, log, hub_env: dict[str, str] 
     wraith_report = report_path(target, "wraith")
     banshee_report = report_path(target, "banshee")
     reaper_report = report_path(target, "reaper")
+    if hub_env:
+        # BANSHEE is invoked with --from-wraith (no single URL of its own) and
+        # REAPER with one probe URL per WRAITH find (each with its own ?id=1)
+        # - left alone, each would tag its hub pushes with that invocation's
+        # own target string, not this chain's, so COVEN's live view (which
+        # filters by this exact target) would never see them. COVEN_HUB_TARGET
+        # lets each tool's hub push (not its own -o report, which keeps its
+        # own accurate target) opt into the chain's shared identity instead.
+        hub_env = {**hub_env, "COVEN_HUB_TARGET": target}
 
     log(f"[*] step 1/3: WRAITH content discovery on {target}")
     code = await run_logged(

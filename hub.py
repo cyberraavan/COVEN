@@ -36,6 +36,7 @@ import secrets
 import sqlite3
 import time
 from pathlib import Path
+from urllib.parse import parse_qs
 
 MAX_BODY = 64 * 1024
 HOST = "127.0.0.1"
@@ -199,10 +200,16 @@ class Hub:
     # --------------------------------------------------------------- reads
 
     async def _list(self, writer: asyncio.StreamWriter, table: str, path: str) -> None:
-        query = dict(part.split("=", 1) for part in path.partition("?")[2].split("&") if "=" in part)
-        target = query.get("target")
+        # parse_qs decodes percent-encoding (a real target URL always contains
+        # ':' and '/', which any proper HTTP client percent-encodes in a query
+        # string) - a hand-rolled split()/partition() here previously compared
+        # the still-encoded value against the plain one stored in the
+        # database, so a target filter could never match a URL and this
+        # endpoint silently always returned zero rows for one.
+        query = parse_qs(path.partition("?")[2])
+        target = query.get("target", [None])[0]
         try:
-            since = int(query.get("since", "0") or "0")
+            since = int(query.get("since", ["0"])[0] or "0")
         except ValueError:
             await self._respond(writer, 400, {"error": "since must be an integer"})
             return

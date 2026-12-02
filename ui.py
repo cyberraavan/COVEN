@@ -9,6 +9,7 @@ runner underneath. Not a copy of any one tool's console shape - this is the
 from __future__ import annotations
 
 import asyncio
+import contextlib
 import json
 import subprocess
 import sys
@@ -305,24 +306,37 @@ class Coven(App):
             headers = {"Authorization": f"Bearer {self.hub.token}"}
             base = f"http://127.0.0.1:{self.hub.port}"
             since_findings = since_urls = 0
-            while True:
-                await asyncio.sleep(1.0)
-                try:
-                    resp = await client.get(
-                        f"{base}/api/findings", params={"target": target_url, "since": since_findings}, headers=headers
-                    )
-                    for row in resp.json()["rows"]:
-                        since_findings = max(since_findings, row["id"])
-                        style = {"high": f"bold {RED}", "medium": AMBER}.get(row["severity"], ICE)
-                        self.log_line(f"[hub] {row['tool']} {row['severity']}: {row['detail']} ({row['url']})", style)
-                    resp = await client.get(
-                        f"{base}/api/urls", params={"target": target_url, "since": since_urls}, headers=headers
-                    )
-                    for row in resp.json()["rows"]:
-                        since_urls = max(since_urls, row["id"])
-                        self.log_line(f"[hub] {row['tool']} found {row['url']} ({row['status']})", DIM)
-                except httpx.HTTPError:
-                    continue
+
+            async def poll_once() -> None:
+                nonlocal since_findings, since_urls
+                resp = await client.get(
+                    f"{base}/api/findings", params={"target": target_url, "since": since_findings}, headers=headers
+                )
+                for row in resp.json()["rows"]:
+                    since_findings = max(since_findings, row["id"])
+                    style = {"high": f"bold {RED}", "medium": AMBER}.get(row["severity"], ICE)
+                    self.log_line(f"[hub] {row['tool']} {row['severity']}: {row['detail']} ({row['url']})", style)
+                resp = await client.get(
+                    f"{base}/api/urls", params={"target": target_url, "since": since_urls}, headers=headers
+                )
+                for row in resp.json()["rows"]:
+                    since_urls = max(since_urls, row["id"])
+                    self.log_line(f"[hub] {row['tool']} found {row['url']} ({row['status']})", DIM)
+
+            try:
+                while True:
+                    await asyncio.sleep(1.0)
+                    with contextlib.suppress(httpx.HTTPError):
+                        await poll_once()
+            except asyncio.CancelledError:
+                # The chain cancels this the instant run_full_chain returns,
+                # which can be under a second after the last tool's hub push
+                # landed (each tool awaits its own pushes before its process
+                # exits) - one last poll here, instead of dropping whatever
+                # arrived in that final window on the floor.
+                with contextlib.suppress(httpx.HTTPError):
+                    await poll_once()
+                raise
 
     @work(exclusive=True, group="chain")
     async def run_chain(self, target_url: str) -> None:
