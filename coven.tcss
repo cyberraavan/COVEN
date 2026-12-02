@@ -1,0 +1,160 @@
+/* COVEN // ice/white "mission control" on black. A grid of panels, not a
+   sidebar or a top bar - this is the home screen, not a scanner console. */
+
+Screen {
+    background: #000000;
+    color: #e8e8e8;
+}
+
+* {
+    scrollbar-background: #000000;
+    scrollbar-color: #4a5a66;
+    scrollbar-color-hover: #9fd8ff;
+    scrollbar-color-active: #ff3864;
+    scrollbar-size-vertical: 1;
+}
+
+#brand {
+    height: 1;
+    padding: 1 2 0 2;
+}
+
+/* ---------------------------------------------------------- command bar */
+
+#command {
+    height: 3;
+    padding: 1 2;
+}
+
+#prompt {
+    width: auto;
+    height: 3;
+    content-align: left middle;
+    color: #ff3864;
+    text-style: bold;
+    padding-right: 1;
+}
+
+#target {
+    width: 1fr;
+}
+
+Input {
+    background: #000000;
+    color: #e8e8e8;
+    border: tall #4a5a66;
+}
+
+Input:focus {
+    border: tall #9fd8ff;
+}
+
+Input > .input--placeholder {
+    color: #4a5a66;
+}
+
+Button {
+    min-width: 18;
+    margin-left: 1;
+    background: #0a1216;
+    color: #9fd8ff;
+    border: tall #9fd8ff;
+    text-style: bold;
+}
+
+Button:hover {
+    background: #ff3864;
+    color: #000000;
+    border: tall #ff3864;
+}
+
+Button:focus {
+    text-style: bold reverse;
+}
+
+/* -------------------------------------------------------------- panels */
+
+#panels {
+    grid-size: 4 1;
+    grid-gutter: 1 2;
+    height: 7;
+    padding: 0 2;
+}
+
+ToolPanel {
+    height: 7;
+    padding: 1 2;
+    background: #0a0e12;
+    border: round #4a5a66;
+}
+
+#shroud-status {
+    height: 1;
+    margin: 1 2 0 2;
+    padding: 0 1;
+    background: #0a1216;
+}
+
+/* ----------------------------------------------------------------- log */
+
+#opslog {
+    height: 1fr;
+    margin: 1 2 0 2;
+    background: #000000;
+    border: round #4a5a66;
+    border-title-color: #9fd8ff;
+    padding: 0 1;
+}
+
+#status {
+    height: 1;
+    margin: 1 2;
+    padding: 0 1;
+    background: #0a1216;
+}
+
+Footer {
+    background: #0a1216;
+}
+
+/* ------------------------------------------------------- scope gate */
+
+RunGate {
+    align: center middle;
+    background: #000000 85%;
+}
+
+#gate {
+    width: 76;
+    height: auto;
+    padding: 1 2;
+    background: #05070a;
+    border: heavy #ff3864;
+}
+
+#gate-title {
+    width: 100%;
+    text-align: center;
+    color: #ff3864;
+    text-style: bold;
+    margin-bottom: 1;
+}
+
+#gate-body {
+    margin-bottom: 1;
+}
+
+#gate-buttons {
+    height: auto;
+    align: center middle;
+}
+
+#gate-buttons Button {
+    margin: 0 2;
+}
+
+#gate-yes {
+    border: tall #ff3864;
+    color: #ff3864;
+    background: #1a0510;
+}

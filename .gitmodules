@@ -1,0 +1,15 @@
+[submodule "tools/specter"]
+	path = tools/specter
+	url = https://github.com/cyberraavan/SPECTER-RECON.git
+[submodule "tools/wraith"]
+	path = tools/wraith
+	url = https://github.com/cyberraavan/WRAITH-ENUM.git
+[submodule "tools/banshee"]
+	path = tools/banshee
+	url = https://github.com/cyberraavan/BANSHEE-FUZZ.git
+[submodule "tools/reaper"]
+	path = tools/reaper
+	url = https://github.com/cyberraavan/REAPER-VULN.git
+[submodule "tools/shroud"]
+	path = tools/shroud
+	url = https://github.com/cyberraavan/SHROUD.git
